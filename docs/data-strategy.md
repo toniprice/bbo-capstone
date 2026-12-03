@@ -239,17 +239,19 @@ More elaborate BO frameworks such as `Ax` offer experiment management and storag
 
 *Example: 2D data with one output 5 observations in the initial dataset:*
 
-|     | iteration | x1   | x2   | y       |
-| --- | --------- | ---- | ---- | ------- |
-|  1  | 0         | 0.12 | 0.73 | 0.0012  |
-|  2  | 0         | 0.46 | 0.21 | -0.0356 |
-|  3  | 0         | 0.81 | 0.58 | 0.0013  |
-|  4  | 0         | 0.25 | 0.44 | 0.0024  |
-|  5  | 0         | 0.63 | 0.19 | 0.0000  |
-|  6  | 1         | 0.35 | 0.62 | 0.0012  |
-|  7  | 2         | 0.39 | 0.66 | 0.0025  |
+| function_id | iteration | x1   | x2   | y       |
+|-------------|-----------|------|------|---------|
+| function_1  | 0         | 0.12 | 0.73 | 0.0012  |
+| function_1  | 0         | 0.46 | 0.21 | -0.0356 |
+| function_1  | 0         | 0.81 | 0.58 | 0.0013  |
+| function_1  | 0         | 0.25 | 0.44 | 0.0024  |
+| function_1  | 0         | 0.63 | 0.19 | 0.0000  |
+| function_1  | 1         | 0.35 | 0.62 | 0.0012  |
+| function_1  | 2         | 0.39 | 0.66 | 0.0025  |
 
 Iteration 0 identifies the supplied initial observations. Each later row is a completed evaluation, labelled with the BO iteration that proposed it.
+
+The CSV includes `function_id` to identify its source independently of its directory.
 
 Advantages:
 
@@ -264,7 +266,7 @@ Keep a separate record of the metadata used at each iteration.
 
 ```json
 {
-  "function": "function_2",
+  "function_id": "function_2",
   "objective": "maximise",
   "iteration": 4,
 
@@ -294,6 +296,12 @@ Keep a separate record of the metadata used at each iteration.
     "grid_size": 100
   },
 
+  "candidate_pool_summary": {
+    "count": 9997,
+    "acquisition_min": 0.0,
+    "acquisition_max": 0.42
+  },
+
   "fit": {
     "kernel_": "1.05**2 * Matern(length_scale=0.134, nu=2.5) + WhiteKernel(noise_level=1e-05)",
     "log_marginal_likelihood": -12.73,
@@ -311,7 +319,7 @@ Keep a separate record of the metadata used at each iteration.
 }
 ```
 
-*Note: This is an illustrative example and does not necessarily correspond to an actual iteration.*
+*Note: This is an illustrative example and does not correspond to an actual iteration.*
 
 Here, `surrogate.kernel` is a JSON-serialized description of the model's kernel, and `fit.kernel_` is the effective kernel after fitting, including its type and parameter values. `log_marginal_likelihood` is the fitted GP's log marginal likelihood for the training observations used in this iteration (this is a model-fit diagnostic, not the objective value or acquisition score).
 
@@ -319,7 +327,7 @@ Note: For Sobol candidates, the top-level `candidates` object would be:
 
 ```json
 {
-  "function": "function_2",
+  "function_id": "function_2",
 
   <snip>
 
@@ -332,6 +340,12 @@ Note: For Sobol candidates, the top-level `candidates` object would be:
   <snip>
 }
 ```
+
+#### Candidate-pool acquisition summary
+
+Saved runs include a required `candidate_pool_summary` object in the model JSON with `count`, `acquisition_min` and `acquisition_max`. These describe the eligible candidate rows at their original coordinates, after excluding matches with observations at six-decimal submission precision and before local refinement. Remaining duplicate rows are counted separately. The summary uses the same acquisition and uncertainty convention recorded in `acquisition`, and is computed from the existing selection scores without refitting or rescoring.
+
+The pool maximum is distinct from `iterations.csv`'s `acquisition_value`, which is evaluated at the final rounded/refined submission point. These are acquisition scores, not black-box evaluations or extrema over the continuous domain. Their range can reveal a flat sampled score surface, but does not measure model quality or describe the full distribution. Scores are not directly comparable across functions, acquisition choices or objective transformations.
 
 ### iterations.csv (iteration results and next suggestions)
 
@@ -360,8 +374,8 @@ The status column gives a way of distinguishing between the stages where a query
 
 ```text
 - iteration
-- next_suggestions_computed_at_utc
-- proposal_evaluations_completed_at_utc
+- submitted_at_utc
+- evaluations_received_at_utc
 ```
 
 ## Suggested implementation details
