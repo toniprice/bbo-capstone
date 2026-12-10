@@ -41,7 +41,7 @@ run_check "PyTest" "" uv run pytest
 # Ruff: fast lint checks for common errors and style issues
 run_check "Ruff" "" uv run ruff check .
 
-# Pylint: broader code-quality analysis and additional design checks
+# Pylint: broader code quality analysis and additional design checks
 run_check "Pylint" "" uv run pylint src tests
 
 # Ruff format: verify formatting without modifying files

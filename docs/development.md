@@ -1,6 +1,6 @@
 # Development guide
 
-To install the project, see the [Installation guide](docs/installation.md).
+To install the project, see the [Installation guide](installation.md).
 
 ## Testing and code quality checks
 
@@ -30,20 +30,17 @@ If you want to accept ruff format suggestions:
 uv run ruff format
 ```
 
-Note that the script `./scripts/check-code-qual.sh` provides a wrapper for these commands.
+Run commands from the repository root.
+Use `uv run --locked` if you want to prevent potential implicit lockfile updates.
+The Bash script `./scripts/check-code-qual.sh` runs the same types of checks and checks formatting across the repository.
 
 ## Running code
 
-To run a module, e.g. `function_1`:
-
-Directly:
+To display the initial data and summary statistics for Function 1:
 
 ```bash
-python src/bbo/function_1.py
+uv run python -m bbo.function_1
 ```
 
-As a module:
-
-```bash
-python -m bbo.function_1
-```
+This entry point does not fit a model or run a BO iteration.
+For fitting and prediction, see the [GP fitting guide](gp-fitting.md).
